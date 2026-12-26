@@ -38,7 +38,7 @@ Elke plugin zet je los aan of uit.
 Op een Raspberry Pi 4 of 5 (64-bit), of een andere computer met Debian of Ubuntu:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jsstelt/ha-wandpaneel/main/pi/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/jsstelt/homepanel/main/pi/install.sh | sudo bash
 ```
 
 Dit installeert Docker, bouwt de app en start hem. Daarna open je:
@@ -52,11 +52,11 @@ Liever een kant-en-klare SD-kaart? Zie [docs/pi.md](docs/pi.md).
 > standaard geen wachtwoord; dat zet je aan op de beheerpagina. Wachtwoorden en sleutels blijven op je eigen server.
 
 ## Nieuw
+- v2.37.0: nieuw adres op GitHub (jsstelt/homepanel) in de installatie en de updater.
 - v2.36.0: de app heet nu HomePanel (browsertabblad, instellingen en de brug in Apple Woning).
 - v2.35.0: een tweede was op dezelfde dag geeft weer een melding (ook bij droger, vaatwasser, stofzuigers, aanbellen en de kat).
 - v2.34.0: pagina Overig niet meer leeg als de Apple TV aan staat.
 - v2.33.0: Verbruik en Zon omgewisseld onderin de tekening.
-- v2.32.0: koppelen van de Apple TV hersteld; Hue-schakelaars te verbergen bij Verlichting.
 
 Ouder: zie [CHANGELOG.md](CHANGELOG.md).
 
@@ -72,7 +72,7 @@ demo/                 demo met verzonnen gegevens (demo/bouw.ps1)
 tools/                hulpscripts, zoals release.sh
 ```
 
-- De technische naam is nog `wandpaneel` (container, map `/opt/wandpaneel`, adres van deze repo).
+- De technische naam is nog `wandpaneel` (container en map `/opt/wandpaneel`).
 - Testversie uitrollen naar je eigen server: `bash app/deploy.sh`.
 - Versie uitbrengen: zet bij **Nieuw** een regel `- vX.Y.Z: …` (die tekst staat in de updatemelding), commit, en draai
   `bash tools/release.sh X.Y.Z`. Laat ongeveer vijf regels staan en verplaats oudere naar `CHANGELOG.md`.

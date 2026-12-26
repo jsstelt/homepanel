@@ -21,7 +21,7 @@ import aiohttp
 from . import config
 
 log = logging.getLogger("wandpaneel.update")
-STANDAARD_REPO = "https://github.com/jsstelt/ha-wandpaneel"
+STANDAARD_REPO = "https://github.com/jsstelt/homepanel"
 TAG = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 UPDATER = config.DATA / "updater.json"           # schrijft pi/install.sh
 AANVRAAG = config.DATA / "update-aanvraag.json"

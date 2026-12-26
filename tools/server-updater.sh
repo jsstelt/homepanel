@@ -6,4 +6,4 @@
 # app/deploy.sh blijft werken voor testversies (zie daar).
 set -e
 HOST=${HOST:-joost@192.168.2.5}
-ssh -t "$HOST" 'curl -fsSL https://raw.githubusercontent.com/jsstelt/ha-wandpaneel/main/pi/install.sh -o /tmp/wandpaneel-install.sh && sudo bash /tmp/wandpaneel-install.sh'
+ssh -t "$HOST" 'curl -fsSL https://raw.githubusercontent.com/jsstelt/homepanel/main/pi/install.sh -o /tmp/wandpaneel-install.sh && sudo bash /tmp/wandpaneel-install.sh'

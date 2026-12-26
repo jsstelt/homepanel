@@ -2,7 +2,7 @@
 # Wandpaneel installeren (of herstellen) op een Raspberry Pi met Raspberry Pi OS Lite 64-bit.
 # Werkt ook op Debian/Ubuntu. Draait vanzelf bij de eerste start van het wandpaneel-image,
 # of met de hand:
-#   curl -fsSL https://raw.githubusercontent.com/jsstelt/ha-wandpaneel/main/pi/install.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/jsstelt/homepanel/main/pi/install.sh | sudo bash
 #
 # Wat het doet:
 #   1. Docker en git installeren
@@ -12,7 +12,7 @@
 # Instellingen staan in /opt/wandpaneel/data en blijven bij opnieuw installeren bewaard.
 set -euo pipefail
 
-REPO=${WANDPANEEL_REPO:-https://github.com/jsstelt/ha-wandpaneel.git}
+REPO=${WANDPANEEL_REPO:-https://github.com/jsstelt/homepanel.git}
 BASIS=/opt/wandpaneel
 SRC=$BASIS/src
 DATA=$BASIS/data

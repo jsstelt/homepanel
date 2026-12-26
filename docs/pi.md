@@ -45,7 +45,7 @@ door geen internet, dan probeert de Pi het bij de volgende start opnieuw.
 ## Zonder image
 Op een Pi met Raspberry Pi OS Lite (64-bit), of op een andere Debian- of Ubuntu-machine:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jsstelt/ha-wandpaneel/main/pi/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/jsstelt/homepanel/main/pi/install.sh | sudo bash
 ```
 Hetzelfde commando herstelt een installatie; de instellingen in `/opt/wandpaneel/data` blijven staan.
 
