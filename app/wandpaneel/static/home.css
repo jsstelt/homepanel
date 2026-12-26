@@ -1,4 +1,4 @@
-/* Wandpaneel – dashboard in de stijl van Apple Woning.
+/* HomePanel – dashboard in de stijl van Apple Woning.
    Thema: body.licht (overdag) of body.donker (nacht); achtergrond: .behang.bg-<naam>. */
 :root{
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI Variable Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;

@@ -34,7 +34,7 @@ APPS = {
 
 
 def _apparaat(dev_id):
-    return {"device_name": "Wandpaneel", "device_os": "Android", "app_name": "Wandpaneel", "type": "native",
+    return {"device_name": "HomePanel", "device_os": "Android", "app_name": "HomePanel", "type": "native",
             "app_id": "nl.wandpaneel", "id": dev_id}
 
 

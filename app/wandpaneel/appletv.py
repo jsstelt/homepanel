@@ -45,7 +45,7 @@ class Koppelen:
         import pyatv
         from pyatv.const import Protocol
         conf = await _conf(self.host)
-        self.p = await pyatv.pair(conf, getattr(Protocol, self.protocol), asyncio.get_running_loop(), name="Wandpaneel")
+        self.p = await pyatv.pair(conf, getattr(Protocol, self.protocol), asyncio.get_running_loop(), name="HomePanel")
         await self.p.begin()
 
     async def pin(self, code):

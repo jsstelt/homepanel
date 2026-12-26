@@ -1,7 +1,7 @@
 """DHL (Nederland): pakketten die naar je onderweg zijn, via het consumentenaccount van Mijn DHL (my.dhlecommerce.nl).
 
-DHL heeft hier geen officiële koppeling voor; dit is dezelfde API als de website (zoals de Home Assistant-integratie
-ha-dhl-nl). Inloggen met e-mail en wachtwoord; de sessie zit in cookies (X-AUTH-TOKEN, XSRF-TOKEN). Alleen lezen.
+DHL heeft hier geen officiële koppeling voor; dit is dezelfde API als de website (zoals ha-dhl-nl).
+Inloggen met e-mail en wachtwoord; de sessie zit in cookies (X-AUTH-TOKEN, XSRF-TOKEN). Alleen lezen.
 Rustig ophalen: elke 45 minuten, elk kwartier als er een pakket bij de bezorger is, 's nachts (0-6 uur) niet.
 Na een geweigerde login 6 uur niet opnieuw proberen, zodat het account niet geblokkeerd raakt.
 

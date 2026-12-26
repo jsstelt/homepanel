@@ -1,4 +1,4 @@
-"""Wandpaneel – dashboard voor energie, accu, muziek, licht en camera's.
+"""HomePanel – dashboard voor energie, accu, muziek, licht en camera's.
 
 Dashboard:  /            (alleen lezen, voor het LAN)
 Beheer:     /admin       (wachtwoord; bronnen, koppeling en tegels instellen)
@@ -22,7 +22,7 @@ from .historie import Historie, meten
 from .bronnen import Verzamelaar
 from .update import Updates, periodiek
 
-VERSIE = "2.35.0"
+VERSIE = "2.36.0"
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 STATIC = Path(__file__).parent / "static"
 
@@ -74,7 +74,7 @@ async def levensloop(app):
     await verzamelaar.stoppen()
 
 
-app = FastAPI(title="Wandpaneel", version=VERSIE, lifespan=levensloop, docs_url=None, redoc_url=None)
+app = FastAPI(title="HomePanel", version=VERSIE, lifespan=levensloop, docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
@@ -98,7 +98,7 @@ def dashboard():
 @app.get("/manifest.webmanifest")
 def manifest():
     """Web-app op het beginscherm (iPad/iPhone/Android): eigen naam en icoon, volledig scherm zonder browserbalken."""
-    naam = cfg.get("naam") or "Wandpaneel"
+    naam = cfg.get("naam") or "HomePanel"
     return JSONResponse({
         "name": naam, "short_name": naam[:12], "start_url": "/", "scope": "/", "display": "standalone",
         "orientation": "any", "background_color": "#1b1530", "theme_color": "#1b1530", "lang": "nl",
@@ -481,7 +481,7 @@ def _backup_zip():
             rel = f.relative_to(config.DATA).as_posix()
             if f.is_file() and not rel.endswith((".tmp", ".log")) and not rel.startswith("roborock-fotos/") and rel not in ("update-status.json", "backup-status.json"):
                 z.write(f, rel)
-        z.writestr("LEESMIJ.txt", f"Back-up van het wandpaneel, versie {VERSIE}, gemaakt {_t.strftime('%Y-%m-%d %H:%M')}.\n"
+        z.writestr("LEESMIJ.txt", f"Back-up van HomePanel, versie {VERSIE}, gemaakt {_t.strftime('%Y-%m-%d %H:%M')}.\n"
                    "Bevat alle instellingen, ook wachtwoorden en sleutels: bewaar hem op een veilige plek.\n"
                    "Terugzetten: pak de bestanden uit in de datamap van het paneel (/data) en herstart de container.\n")
     return buf.getvalue()

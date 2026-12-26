@@ -2,7 +2,7 @@
 
 Een dashboard voor in huis, voor een tablet aan de muur, je telefoon of je pc. HomePanel laat zien wat er thuis gebeurt
 (stroom, licht, muziek, verwarming, camera's, agenda) en bedient het ook. Het draait op je eigen server of
-Raspberry Pi, zonder Home Assistant.
+Raspberry Pi, in je eigen netwerk.
 
 ![Het overzicht overdag, met het huis, de energiestromen, agenda, meldingen en muziek](docs/afbeeldingen/dag.png)
 
@@ -52,11 +52,11 @@ Liever een kant-en-klare SD-kaart? Zie [docs/pi.md](docs/pi.md).
 > standaard geen wachtwoord; dat zet je aan op de beheerpagina. Wachtwoorden en sleutels blijven op je eigen server.
 
 ## Nieuw
+- v2.36.0: de app heet nu HomePanel (browsertabblad, instellingen en de brug in Apple Woning).
 - v2.35.0: een tweede was op dezelfde dag geeft weer een melding (ook bij droger, vaatwasser, stofzuigers, aanbellen en de kat).
 - v2.34.0: pagina Overig niet meer leeg als de Apple TV aan staat.
 - v2.33.0: Verbruik en Zon omgewisseld onderin de tekening.
 - v2.32.0: koppelen van de Apple TV hersteld; Hue-schakelaars te verbergen bij Verlichting.
-- v2.31.0: uitleg bij onderdelen op het dashboard die geen eigen vak hebben.
 
 Ouder: zie [CHANGELOG.md](CHANGELOG.md).
 

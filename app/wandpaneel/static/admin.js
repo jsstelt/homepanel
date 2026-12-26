@@ -1,4 +1,4 @@
-// Wandpaneel – instellingenpagina.
+// HomePanel – instellingenpagina.
 const $ = s => document.querySelector(s);
 const NAMEN = {scene: 'Nu (huis, zon, accu, net)', energie: 'Energie', accu: 'Zon en accu', apparaten: 'Apparaten (losse meters)', klok: 'Klok', agenda: 'Agenda (Google)', weer: 'Weer', meldingen: 'Meldingen', sonos: 'Muziek (Sonos en WiiM)', camera: 'Camera'};
 const WAARDEN = {net: 'Net', gas: 'Gasmeter', zon: 'Zon', accu: 'Accustroom', accu_soc: 'Accu %'};

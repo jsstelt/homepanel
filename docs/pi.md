@@ -1,4 +1,4 @@
-# Wandpaneel op een Raspberry Pi (voor iemand anders)
+# HomePanel op een Raspberry Pi (voor iemand anders)
 
 De Pi krijgt alleen een basis: Raspberry Pi OS Lite (64-bit) met een dienst die bij de eerste start de
 paneel-app uit deze repo installeert. Daarna haalt de Pi updates zelf op: bij **Instellingen → Software**

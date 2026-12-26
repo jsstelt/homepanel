@@ -1,7 +1,6 @@
 """Picnic (boodschappen): volgende bezorging, tijdvak en de verwachte aankomst van de bezorger.
 
-Picnic heeft geen officiële koppeling; dit is dezelfde API die de app gebruikt (python-picnic-api2, zoals de
-Home Assistant-integratie). Inloggen gebeurt één keer bij Instellingen (Picnic stuurt dan meestal een sms-code);
+Picnic heeft geen officiële koppeling; dit is dezelfde API die de app gebruikt (python-picnic-api2). Inloggen gebeurt één keer bij Instellingen (Picnic stuurt dan meestal een sms-code);
 daarna blijft het paneel ingelogd met het bewaarde token. Alleen lezen: het paneel bestelt of wijzigt niets.
 
 Config (bronnen.picnic): {"aan", "email", "password", "token", "apparaat"}.

@@ -1,4 +1,4 @@
-// Wandpaneel – taal (NL/EN). De pagina's zijn in het Nederlands geschreven; in het Engels vertaalt dit script
+// HomePanel – taal (NL/EN). De pagina's zijn in het Nederlands geschreven; in het Engels vertaalt dit script
 // wat er op het scherm staat (tekst, placeholder, aria-label, title) en houdt het bij wat de app later toevoegt.
 // De keuze staat in de config (uiterlijk.taal) en, tegen flitsen bij het laden, in localStorage.
 // Vertalen: zinnen die als geheel in EN staan, anders per stukje tussen " · ", anders via PATRONEN.
@@ -7,8 +7,8 @@
   const EN = {
     // ── algemeen ──
     'Aan': 'On', 'Uit': 'Off', 'aan': 'on', 'uit': 'off', 'Nu': 'Now', 'Klaar': 'Done', 'Geen': 'None', 'Naam': 'Name',
-    'Instellingen': 'Settings', 'instellingen': 'settings', 'Woning': 'Home', 'Wandpaneel': 'Wall panel',
-    'Instellingen – Wandpaneel': 'Settings – Wall panel', "Pagina's": 'Pages', 'Laden…': 'Loading…',
+    'Instellingen': 'Settings', 'instellingen': 'settings', 'Woning': 'Home',
+    'Instellingen – HomePanel': 'Settings – HomePanel', "Pagina's": 'Pages', 'Laden…': 'Loading…',
     'Niet bereikbaar': 'Unreachable', 'niet bereikbaar': 'unreachable', 'Nog geen gegevens': 'No data yet',
     'nog geen gegevens': 'no data yet', 'Dat lukte niet': 'That did not work', 'Geen verbinding': 'No connection',
     'Geen verbinding met het paneel': 'No connection to the panel', 'Gekoppeld': 'Linked', 'Verbonden': 'Connected',

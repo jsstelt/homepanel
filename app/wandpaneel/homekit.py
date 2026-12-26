@@ -1,6 +1,6 @@
 """HomeKit-brug: apparaten van het paneel in Apple Woning (zoals Homebridge, maar ingebouwd).
 
-Het paneel meldt zich op het netwerk als brug "Wandpaneel" (HAP-python). In de instellingen kies je per apparaat
+Het paneel meldt zich op het netwerk als brug "HomePanel" (HAP-python). In de instellingen kies je per apparaat
 of het in Apple Woning komt. Bedienen loopt via dezelfde acties als Automatisering (motor.actie), de stand komt
 uit de staat van het paneel (elke paar seconden bijgewerkt).
 
@@ -156,9 +156,9 @@ class Brug:
         code = self._code()
         drv = AccessoryDriver(port=POORT, persist_file=STAAT, pincode=code["pin"].encode(), loop=asyncio.get_running_loop())
         drv.state.setup_id = code["setup_id"]
-        br = Bridge(drv, "Wandpaneel")
+        br = Bridge(drv, "HomePanel")
         br.setup_message = lambda: None                                   # koppelcode niet in het logboek
-        br.set_info_service(manufacturer="Wandpaneel", model="Brug", serial_number="wandpaneel")
+        br.set_info_service(manufacturer="HomePanel", model="Brug", serial_number="wandpaneel")
         s = self.staat()
         bekend = {a["id"]: a for a in apparaten(s, self.motor)}
         gekozen = []
@@ -269,7 +269,7 @@ class Brug:
         if soort == "camera":
             return _camera(self, drv, a, doel)
         acc = Accessory(drv, _naam(a["naam"]), aid=_aid(a["id"]))
-        acc.set_info_service(manufacturer="Wandpaneel", model=a["soort"][:60], serial_number=a["id"][:60])
+        acc.set_info_service(manufacturer="HomePanel", model=a["soort"][:60], serial_number=a["id"][:60])
         acc.chars = {}
         aid = a["id"]
         if soort == "stekker":
@@ -488,6 +488,6 @@ def _camera(brug, drv, a, cid):
         "srtp": True, "address": drv.state.address, "stream_count": 2,
     }
     acc = PaneelCamera(opties, drv, _naam(a["naam"]), aid=_aid(a["id"]))
-    acc.set_info_service(manufacturer="Wandpaneel", model="Camera", serial_number=a["id"][:60])
+    acc.set_info_service(manufacturer="HomePanel", model="Camera", serial_number=a["id"][:60])
     acc.chars = {}
     return acc

@@ -1,7 +1,6 @@
 """Sure Petcare (SureFlap-kattenluik met hub) via de cloud van de Sure Petcare-app.
 
-Sure Petcare heeft geen officiële koppeling; dit is dezelfde API die de app gebruikt (zoals surepy en de
-Home Assistant-integratie). Per huisdier: binnen of buiten en sinds wanneer; per luik de accu en of hij online is.
+Sure Petcare heeft geen officiële koppeling; dit is dezelfde API die de app gebruikt (zoals surepy). Per huisdier: binnen of buiten en sinds wanneer; per luik de accu en of hij online is.
 Config (bronnen.surepet): {"aan", "email", "password", "token", "interval"}.
 """
 import logging

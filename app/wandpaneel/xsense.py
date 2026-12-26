@@ -1,6 +1,6 @@
 """X-Sense (rookmelders, CO-melders, hitte-, water- en temperatuursensoren) via de cloud van de X-Sense-app.
 
-Bibliotheek python-xsense (dezelfde API als de app, ook gebruikt door de Home Assistant-integratie). Per melder:
+Bibliotheek python-xsense (dezelfde API als de app). Per melder:
 alarm, batterij, online, levensduur; per basisstation online. Inloggen gebeurt één keer; daarna blijft de sessie
 in het geheugen en wordt ververst. Tip: X-Sense laat een account maar op één plek tegelijk ingelogd, dus gebruik
 een tweede account waarmee je je huis deelt (in de X-Sense-app: Delen).
