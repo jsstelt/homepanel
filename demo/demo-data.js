@@ -363,7 +363,7 @@
         const z = STAND.tado[id], tt = rond(temp + ruis(t, temp) * .3, 1);
         return {id, naam, type: 'HEATING', temp: tt, vocht, aan: z.aan, doel: z.aan ? z.doel : null, verwarmt: z.aan && z.doel > tt ? Math.min(100, Math.round((z.doel - tt) * 60)) : 0, handmatig: false, open_raam: false, online: true}; })},
       jablotron: {status: 'ok', fout: '', schakelaars: [], secties: [{id: 'huis', naam: 'Woning', systeem: 'Demo', stand: STAND.alarm, kan: true, deels: false}]},
-      tegels: ['scene', 'energie', 'accu', 'klok', 'apparaten', 'weer', 'sonos'],
+      tegels: ['scene', 'energie', 'accu', 'klok', 'apparaten', 'agenda', 'weer', 'meldingen', 'sonos'],
       volgorde: STAND.volgorde || {},
       bronnen: Object.fromEntries(['homewizard', 'anker', 'solaredge', 'meters', 'weer', 'prijzen', 'sonos', 'hue', 'nas', 'tv', 'jablotron', 'tado', 'agenda', 'bambu', 'surepet', 'auto', 'roborock'].map(k => [k, {ok: true, leeftijd: 2}])),
       versie: 'demo', update: null,

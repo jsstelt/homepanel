@@ -21,6 +21,8 @@ $js = [IO.File]::ReadAllText((Join-Path $bron 'app.js'))
 $js = Vervang $js '/scene/(nu-basis|nu-nacht)\$\{TEKENING\(\)\}\.svg\?v=\$\{V\}&s=\$\{VOOR\}[^"]*"' 'scene/$1${KERST() ? ''-kerst'' : ''''}.svg"' 2
 $js = Vervang $js '`/static/scene/woning\$\{TEKENING\(\)\}\.svg\?v=\$\{V\}`' '`scene/woning.svg`' 1
 $js = Vervang $js '"/static/autos/\$\{s\}\.png\?v=\$\{V\}"' '"autos/${s}.png"' 1
+# geen wintertekening op de kerstdagen: die tekeningen zitten niet in de demo
+$js = Vervang $js 'const SNEEUW = \(\) => \{' 'const SNEEUW = () => { return false;' 1
 $js = $js.Replace('"/admin', '"#')
 [IO.File]::WriteAllText((Join-Path $uit 'app.js'), $js, $utf8)
 
@@ -40,7 +42,7 @@ Invoke-WebRequest -UseBasicParsing "$Server/static/scene/woning.svg" -OutFile (J
 # index.html
 $html = [IO.File]::ReadAllText((Join-Path $bron 'index.html'))
 $html = Vervang $html '\s*<link rel="(manifest|apple-touch-icon|icon)"[^>]*>' '' 3
-$html = Vervang $html '<title>Wandpaneel</title>' '<title>Wandpaneel demo</title>
+$html = Vervang $html '<title>Wandpaneel</title>' '<title>HomePanel demo</title>
 <meta name="claude:search" content="Demo van een wandpaneel voor het huis: een getekend huis met zonnepanelen, thuisaccu, laadpaal en bewegende stroomlijnen, met daarnaast weer, agenda, muziek en meldingen. Je kunt door de pagina''s bladeren en lampen, stekkers en muziek bedienen; alle gegevens zijn verzonnen en lopen mee met de klok. Lijkt op een smart-home dashboard of energiemonitor.">' 1
 $html = Vervang $html '/static/(achtergronden|home)\.css\?v=[\d.]+\w?' '$1.css' 2
 $html = Vervang $html '<a class="rondknop" href="/admin"[\s\S]*?</a>' '<span class="demolabel" title="Demo met verzonnen gegevens">Demo</span>' 1
