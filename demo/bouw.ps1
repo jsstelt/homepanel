@@ -34,8 +34,8 @@ Copy-Item (Join-Path $PSScriptRoot 'demo-data.js') $uit
 
 # tekeningen (dag/nacht, met en zonder kerstboom)
 foreach ($t in 'nu-basis', 'nu-nacht') {
-  Invoke-WebRequest -UseBasicParsing "$Server/scene/$t.svg?s=1.1" -OutFile (Join-Path $uit "scene\$t.svg")
-  Invoke-WebRequest -UseBasicParsing "$Server/scene/$t.svg?s=1.1&kerst=1" -OutFile (Join-Path $uit "scene\$t-kerst.svg")
+  Invoke-WebRequest -UseBasicParsing "$Server/scene/$t.svg?s=1.21" -OutFile (Join-Path $uit "scene\$t.svg")
+  Invoke-WebRequest -UseBasicParsing "$Server/scene/$t.svg?s=1.21&kerst=1" -OutFile (Join-Path $uit "scene\$t-kerst.svg")
 }
 Invoke-WebRequest -UseBasicParsing "$Server/static/scene/woning.svg" -OutFile (Join-Path $uit 'scene\woning.svg')
 

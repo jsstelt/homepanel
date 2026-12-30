@@ -356,8 +356,8 @@ const EIEREN = () => `<svg class="eieren${tvAan() ? ' tv' : ''}" viewBox="0 0 80
     <rect x="504" y="281.5" width="32" height="19" rx="1.2" fill="#121418"/>
     <rect class="scherm" x="505.3" y="282.8" width="29.4" height="16.4" fill="url(#ei-tvbeeld)"/>
     <path d="M505.3 282.8h29.4l-13 16.4h-16.4z" fill="#ffffff" opacity=".07"/></g>
-  ${heeftLader() ? '<g class="autowagen">' + autoLichten(AUTOFOTO[AUTO && AUTO.type] ? AUTO.type : 'enyaq') + autoAccuBadge(AUTOFOTO[AUTO && AUTO.type] ? AUTO.type : 'enyaq') + '</g>' : ''}
   </g>
+  ${heeftLader() ? `<g transform="${AUTO_T}"><g class="autowagen">` + autoLichten(AUTOFOTO[AUTO && AUTO.type] ? AUTO.type : 'enyaq') + autoAccuBadge(AUTOFOTO[AUTO && AUTO.type] ? AUTO.type : 'enyaq') + '</g></g>' : ''}
   <clipPath id="buitenmaan"><path clip-rule="evenodd" d="M0 0H800V450H0ZM148 90a27 27 0 1 0 54 0a27 27 0 1 0-54 0Z"/></clipPath>
   <g clip-path="url(#buitenmaan)">
     <g class="ei-shuttle"><path d="M-8.6 2.9Q-8.4 1.3 -5.5 1.2H6.8Q7.8 1.2 7.8 2.9Q7.8 4.6 6.8 4.6H-5.5Q-8.4 4.5 -8.6 2.9Z" fill="#e8772e"/><path d="M-5.5 4.6H6.8Q7.8 4.6 7.8 2.9" fill="none" stroke="#a8501a" stroke-width=".5"/><path d="M5 1.5L9 4.2H6Z" fill="#e8e8ea"/><path class="vlam" d="M7.2 -.5Q11.5 0 7.2 .5Z" fill="#ffb347"/>
