@@ -2998,14 +2998,17 @@ function bijwerken(s) {
 
 // ── verbruiksmeter onder de tekening: balk of cirkels (Instellingen → Verbruiksmeter) ──
 // paars = verbruik van het net, blauw = uit de accu, groen = teruglevering; gas rood, water lichtblauw
-const MKLEUR = {net: '#bf5af2', terug: '#30d158', accu: '#0a84ff', zelf: '#30d158', gas: '#ff5eb8', water: '#64d2ff'};   // standaard; zelf te kiezen bij Verbruiksmeter
+const MKLEUR = {net: '#bf5af2', terug: '#30d158', accu: '#0a84ff', zelf: '#30d158', zon: '#ffcc00', gas: '#ff5eb8', water: '#64d2ff'};   // standaard; zelf te kiezen bij Verbruiksmeter
 const meterKleur = k => ((LAATST && meterCfg(LAATST).kleuren) || {})[k] || MKLEUR[k];
 const ZELFPERIODE = {dag: 'vandaag', week: 'deze week', maand: 'deze maand', jaar: 'dit jaar'};
 // zelfvoorzienend: deel van het verbruik van nu dat niet van het net komt (zon en accu)
 const zelfPct = w => w.huis == null || w.net == null ? null : w.huis <= 5 ? 100 : Math.round(Math.max(0, Math.min(1, 1 - Math.max(0, w.net) / w.huis)) * 100);
 const RING_C = 2 * Math.PI * 42;
-const meterCfg = s => ({stijl: 'balk', max_w: 8000, net: true, accu: true, gas: true, water: true, zelf: false, zelf_periode: 'nu', kleuren: {}, gas_max: 5, water_max: 500,
+const meterCfg = s => ({stijl: 'balk', max_w: 8000, net: true, accu: true, gas: true, water: true, zelf: false, zelf_periode: 'nu', kleuren: {}, gas_max: 5, water_max: 500, zon_max_w: 5000, zon_max: 20, huis_max: 30,
   ...((s.uiterlijk || {}).meter || {})});
+// gekozen cirkels (Instellingen → Verbruiksmeter); nog niets gekozen = de onderdelen die aan staan
+const cirkelKeuze = c => Array.isArray(c.cirkels) && c.cirkels.length ? [...new Set(c.cirkels)]
+  : [c.net && 'net', c.accu && 'accu_pct', c.zelf && 'zelf', c.gas && 'gas', c.water && 'water'].filter(Boolean);
 function kwKort(w) { return w >= 1000 ? getal(w / 1000, 1) + ' kW' : Math.round(w) + ' W'; }
 function meterTekenen(s) {
   const el = document.getElementById('meterblok'); if (!el) return;
@@ -3014,14 +3017,15 @@ function meterTekenen(s) {
   const max = Math.max(500, +c.max_w || 8000), net = w.net, accu = c.accu && (w.accu || 0) > 5 ? w.accu : 0, terug = (net || 0) < -5;
   // gas en water vandaag (uit de historie); alleen wat aan staat en waarvoor gegevens zijn
   const water = (p1.extern || []).find(x => x.type === 'water_meter');
-  if ((c.gas && w.gas != null) || (c.water && water)) histHalen();
+  const gekozen = c.stijl === 'cirkels' ? cirkelKeuze(c) : [c.gas && 'gas', c.water && 'water', c.zelf && 'zelf'].filter(Boolean);
+  if ((gekozen.includes('gas') && w.gas != null) || (gekozen.includes('water') && water)) histHalen();
   const gasV = vandaagKwh('gas'), waterV = vandaagKwh('water');
   // kleuren (eigen keuze of standaard) als CSS-variabelen voor balken en tekst
   const K = k => (c.kleuren || {})[k] || MKLEUR[k];
   for (const k of Object.keys(MKLEUR)) el.style.setProperty('--mk-' + k, K(k));
   // zelfvoorzienend: nu (vermogen) of over een periode (meterstanden)
   const zp = ZELFPERIODE[c.zelf_periode] ? c.zelf_periode : 'nu', zs = zp === 'nu' ? null : (s.zelf || {})[zp];
-  const zelfW = !c.zelf ? null : zp === 'nu' ? zelfPct(w) : zs ? zs.pct : null;
+  const zelfW = !gekozen.includes('zelf') ? null : zp === 'nu' ? zelfPct(w) : zs ? zs.pct : null;
   const zelfNaam = 'Zelfvoorzienend' + (zp === 'nu' ? '' : ' · ' + ZELFPERIODE[zp]);
   const zelfSinds = zs && !zs.volledig ? 'Sinds ' + new Date(zs.vanaf).toLocaleDateString(I18N.taal === 'en' ? 'en-GB' : 'nl-NL', {day: 'numeric', month: 'short'}) : '';
   if (c.stijl === 'balk') {
@@ -3061,14 +3065,25 @@ function meterTekenen(s) {
     return;
   }
   // cirkels
-  const ringen = [
-    c.net && net != null && ['net', terug ? 'Teruglevering' : 'Verbruik', terug ? K('terug') : K('net'), Math.abs(net) / max,
-      ...(Math.abs(net) >= 1000 ? [getal(Math.abs(net) / 1000, 1), 'kW'] : [Math.round(Math.abs(net)), 'W'])],
-    c.accu && w.accu_soc != null && ['accu', 'Accu', K('accu'), w.accu_soc / 100, Math.round(w.accu_soc), '%'],
-    zelfW != null && ['zelf', 'Zelfvoorzienend', K('zelf'), zelfW / 100, zelfW, '%'],
-    c.gas && w.gas != null && ['gas', 'Gas', K('gas'), (gasV || 0) / (+c.gas_max || 5), gasV == null ? '–' : getal(gasV, 2), 'm³'],
-    c.water && water && ['water', 'Water', K('water'), ((waterV || 0) * 1000) / (+c.water_max || 500), waterV == null ? '–' : Math.round(waterV * 1000), 'L'],
-  ].filter(Boolean);
+  const vd = s.vandaag || {}, st = s.accusturing || {}, laadt = (w.accu || 0) < -5;
+  const vermogen = v => v == null ? ['–', 'W'] : Math.abs(v) >= 1000 ? [getal(Math.abs(v) / 1000, 1), 'kW'] : [Math.round(Math.abs(v)), 'W'];
+  const energie = v => [v == null ? '–' : getal(v, 1), 'kWh'];
+  // [naam, kleur, deel van de cirkel, waarde, eenheid, zijn er gegevens]
+  const SOORT = {
+    net: () => [terug ? 'Teruglevering' : 'Verbruik', terug ? K('terug') : K('net'), Math.abs(net || 0) / max, ...vermogen(net), net != null],
+    huis: () => ['Verbruik nu', K('net'), (w.huis || 0) / max, ...vermogen(w.huis), w.huis != null],
+    huis_dag: () => ['Verbruik vandaag', K('net'), (vd.huis || 0) / (+c.huis_max || 30), ...energie(vd.huis), vd.huis != null],
+    zon: () => ['Zon nu', K('zon'), (w.zon || 0) / (+c.zon_max_w || 5000), ...vermogen(w.zon), w.zon != null],
+    zon_dag: () => ['Zon vandaag', K('zon'), (vd.zon || 0) / (+c.zon_max || 20), ...energie(vd.zon), vd.zon != null],
+    accu_w: () => [laadt ? 'Accu laadt' : (w.accu || 0) > 5 ? 'Accu levert' : 'Accu nu', K('accu'),
+      Math.abs(w.accu || 0) / ((laadt ? +st.max_laden : +st.max_ontladen) || 2400), ...vermogen(w.accu), w.accu != null],
+    accu_pct: () => ['Accu', K('accu'), (w.accu_soc || 0) / 100, w.accu_soc == null ? '–' : Math.round(w.accu_soc), '%', w.accu_soc != null],
+    zelf: () => ['Zelfvoorzienend', K('zelf'), (zelfW || 0) / 100, zelfW == null ? '–' : zelfW, '%', zelfW != null],
+    gas: () => ['Gas', K('gas'), (gasV || 0) / (+c.gas_max || 5), gasV == null ? '–' : getal(gasV, 2), 'm³', w.gas != null],
+    water: () => ['Water', K('water'), ((waterV || 0) * 1000) / (+c.water_max || 500), waterV == null ? '–' : Math.round(waterV * 1000), 'L', !!water],
+  };
+  // zelf gekozen cirkels blijven staan (met een streepje) als de gegevens er even niet zijn
+  const ringen = gekozen.filter(id => SOORT[id]).map(id => [id, ...SOORT[id]()]).filter(r => c.cirkels || r[6]);
   const sl = 'c:' + ringen.map(r => r[0]).join(',') + zp;
   if (el.dataset.sl !== sl) {
     el.dataset.sl = sl;

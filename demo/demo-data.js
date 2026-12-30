@@ -122,8 +122,8 @@
     if (uurVan(t) > 8 && uurVan(t) < 8.5) { S.autoSoc = Math.max(20, S.autoSoc - dt / MIN * .15); S.autoKm += dt / MIN * .6; }
     // dagtellers voor "vandaag" en zelfvoorziening
     const dag = middernacht(t);
-    if (S.dag.d !== dag) S.dag = {d: dag, huis: 0, net: 0};
-    S.dag.huis += v.huis * h; S.dag.net += Math.max(0, v.net) * h;
+    if (S.dag.d !== dag) S.dag = {d: dag, huis: 0, net: 0, zon: 0};
+    S.dag.huis += v.huis * h; S.dag.zon += (v.zon || 0) * h; S.dag.net += Math.max(0, v.net) * h;
     S.t = t;
     return v;
   }
@@ -318,6 +318,7 @@
       dag: isDag(t),
       waarden: {net: Math.round(v.net), gas: rond(S.gas, 3), zon: rond(v.zon, 1), accu: Math.round(v.accu), accu_soc: Math.round(S.soc), accu_uit: rond(Math.max(0, v.accu), 1),
         zon_kwh: rond(S.zonKwh, 3), huis: rond(v.huis, 1), import_kwh: rond(S.imp, 2), export_kwh: rond(S.exp, 3)},
+      vandaag: {zon: rond(S.dag.zon, 2), huis: rond(S.dag.huis, 2)},
       zelf: {dag: dagPct, week: zelfP(S.dag.huis * 6.2, S.dag.net * 5.1, vandaagIso), maand: zelfP(310, 190, vandaagIso.slice(0, 8) + '01'), jaar: zelfP(4100, 1650, new Date(t).getFullYear() + '-01-01')},
       meters,
       weer: weerNu(t), plaats: 'Demo',

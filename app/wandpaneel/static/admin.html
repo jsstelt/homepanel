@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Instellingen – HomePanel</title>
-<link rel="stylesheet" href="/static/achtergronden.css?v=2.37.0">
-<link rel="stylesheet" href="/static/style.css?v=2.37.0">
+<link rel="stylesheet" href="/static/achtergronden.css?v=2.38.0">
+<link rel="stylesheet" href="/static/style.css?v=2.38.0">
 </head>
 <body>
 <div class="admin">
@@ -108,18 +108,25 @@
     <div class="card">
       <div class="rij"><span>Weergave</span>
         <div class="segment" id="meterstijl"><button type="button" data-v="balk">Balk</button><button type="button" data-v="cirkels">Cirkels</button><button type="button" data-v="uit">Uit</button></div></div>
-      <div class="rij"><label for="meter-max">Maximaal vermogen (W)</label><input type="number" id="meter-max" min="500" step="100"></div>
-      <div class="rij mc"><span>Verbruik / teruglevering<br><small class="sub">Kleur bij verbruik en bij teruglevering</small></span><input type="color" class="mkleur" data-mk="net" aria-label="Kleur verbruik"><input type="color" class="mkleur" data-mk="terug" aria-label="Kleur teruglevering"><input type="checkbox" class="schakel" id="mc-net"></div>
-      <div class="rij mc"><span>Accu<br><small class="sub">Cirkel: accu %, balk: stroom uit de accu</small></span><input type="color" class="mkleur" data-mk="accu" aria-label="Kleur accu"><input type="checkbox" class="schakel" id="mc-accu"></div>
-      <div class="rij mc"><span>Zelfvoorzienend<br><small class="sub">Deel van je verbruik dat niet uit het net komt</small></span><input type="color" class="mkleur" data-mk="zelf" aria-label="Kleur zelfvoorzienend"><input type="checkbox" class="schakel" id="mc-zelf"></div>
-      <div class="rij mc"><label for="zelf-periode">Zelfvoorzienend over</label><select id="zelf-periode"><option value="nu">Nu (op dit moment)</option><option value="dag">Vandaag</option><option value="week">Deze week</option><option value="maand">Deze maand</option><option value="jaar">Dit jaar</option></select></div>
-      <div class="rij mc"><span>Gas vandaag</span><input type="color" class="mkleur" data-mk="gas" aria-label="Kleur gas"><input type="checkbox" class="schakel" id="mc-gas"></div>
-      <div class="rij mc"><label for="meter-gas">Gas vol bij (m³ per dag)</label><input type="number" id="meter-gas" min="0.5" step="0.5"></div>
-      <div class="rij mc"><span>Water vandaag</span><input type="color" class="mkleur" data-mk="water" aria-label="Kleur water"><input type="checkbox" class="schakel" id="mc-water"></div>
-      <div class="rij mc"><label for="meter-water">Water vol bij (liter per dag)</label><input type="number" id="meter-water" min="10" step="10"></div>
+      <div class="rij alleen-cirkels"><span>Aantal cirkels</span>
+        <div class="segment" id="cirkel-aantal"><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
+      <div class="alleen-cirkels" id="cirkel-lijst"></div>
+      <div class="rij" data-mc="max"><label for="meter-max">Maximaal vermogen (W)</label><input type="number" id="meter-max" min="500" step="100"></div>
+      <div class="rij mc" data-mc="net"><span>Verbruik / teruglevering<br><small class="sub">Kleur bij verbruik en bij teruglevering</small></span><input type="color" class="mkleur" data-mk="net" aria-label="Kleur verbruik"><input type="color" class="mkleur" data-mk="terug" aria-label="Kleur teruglevering"><input type="checkbox" class="schakel" id="mc-net"></div>
+      <div class="rij mc" data-mc="accu"><span>Accu<br><small class="sub">Cirkel: accu %, balk: stroom uit de accu</small></span><input type="color" class="mkleur" data-mk="accu" aria-label="Kleur accu"><input type="checkbox" class="schakel" id="mc-accu"></div>
+      <div class="rij mc" data-mc="zelf"><span>Zelfvoorzienend<br><small class="sub">Deel van je verbruik dat niet uit het net komt</small></span><input type="color" class="mkleur" data-mk="zelf" aria-label="Kleur zelfvoorzienend"><input type="checkbox" class="schakel" id="mc-zelf"></div>
+      <div class="rij mc" data-mc="zelf"><label for="zelf-periode">Zelfvoorzienend over</label><select id="zelf-periode"><option value="nu">Nu (op dit moment)</option><option value="dag">Vandaag</option><option value="week">Deze week</option><option value="maand">Deze maand</option><option value="jaar">Dit jaar</option></select></div>
+      <div class="rij mc alleen-cirkels" data-mc="zon"><span>Zon</span><input type="color" class="mkleur" data-mk="zon" aria-label="Kleur zon"></div>
+      <div class="rij mc alleen-cirkels" data-mc="zon-nu"><label for="meter-zonw">Zon nu vol bij (W)</label><input type="number" id="meter-zonw" min="100" step="100"></div>
+      <div class="rij mc alleen-cirkels" data-mc="zon-dag"><label for="meter-zon">Zon vandaag vol bij (kWh)</label><input type="number" id="meter-zon" min="1" step="1"></div>
+      <div class="rij mc alleen-cirkels" data-mc="huis-dag"><label for="meter-huis">Verbruik vandaag vol bij (kWh)</label><input type="number" id="meter-huis" min="1" step="1"></div>
+      <div class="rij mc" data-mc="gas"><span>Gas vandaag</span><input type="color" class="mkleur" data-mk="gas" aria-label="Kleur gas"><input type="checkbox" class="schakel" id="mc-gas"></div>
+      <div class="rij mc" data-mc="gas"><label for="meter-gas">Gas vol bij (m³ per dag)</label><input type="number" id="meter-gas" min="0.5" step="0.5"></div>
+      <div class="rij mc" data-mc="water"><span>Water vandaag</span><input type="color" class="mkleur" data-mk="water" aria-label="Kleur water"><input type="checkbox" class="schakel" id="mc-water"></div>
+      <div class="rij mc" data-mc="water"><label for="meter-water">Water vol bij (liter per dag)</label><input type="number" id="meter-water" min="10" step="10"></div>
       <div class="rij mc"><span>Kleuren</span><button type="button" class="knop grijs klein" id="mkleur-std">Standaardkleuren</button></div>
     </div>
-    <p class="voet">De meter staat op het dashboard onder de tekening. Het maximum is het vermogen van je hoofdzekering: bij 35 A is dat ongeveer 8000 W (35 A × 230 V). Bij <b>Balk</b> krijgt elk onderdeel dat aan staat een eigen lijn, bij <b>Cirkels</b> een eigen cirkel. Tik op een kleurvakje om de kleur te kiezen. Onderdelen zonder gegevens (bijvoorbeeld geen accu of watermeter) blijven weg. Zelfvoorzienend over een week, maand of jaar telt vanaf de dag dat het paneel de meterstanden bijhoudt (vanaf versie 0.41.0); tot die periode compleet is, staat bij de cirkel "sinds".</p>
+    <p class="voet">De meter staat op het dashboard onder de tekening. Het maximum is het vermogen van je hoofdzekering: bij 35 A is dat ongeveer 8000 W (35 A × 230 V). Bij <b>Balk</b> krijgt elk onderdeel dat aan staat een eigen lijn, bij <b>Cirkels</b> kies je zelf hoeveel cirkels er staan en wat elke cirkel toont. Tik op een kleurvakje om de kleur te kiezen. Onderdelen zonder gegevens (bijvoorbeeld geen accu of watermeter) blijven bij Balk weg; een gekozen cirkel toont dan een streepje. Zelfvoorzienend over een week, maand of jaar telt vanaf de dag dat het paneel de meterstanden bijhoudt (vanaf versie 0.41.0); tot die periode compleet is, staat bij de cirkel "sinds".</p>
 
     <input type="file" id="foto" accept="image/jpeg,image/png,image/webp" style="display:none">
 
@@ -556,8 +563,8 @@
     </div>
   </form>
 </div>
-<script src="/static/i18n.js?v=2.37.0"></script>
-<script src="/static/admin.js?v=2.37.0"></script>
-<script src="/static/automatisering.js?v=2.37.0"></script>
+<script src="/static/i18n.js?v=2.38.0"></script>
+<script src="/static/admin.js?v=2.38.0"></script>
+<script src="/static/automatisering.js?v=2.38.0"></script>
 </body>
 </html>

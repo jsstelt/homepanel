@@ -29,6 +29,10 @@ class Verlopen(Exception):
     pass
 
 
+class InlogFout(Exception):
+    """Inloggen lukte niet. Geen RuntimeError: die slaan we per dienst over, en dan zou de lijst leeg raken."""
+
+
 class Jablotron(Bron):
     """Config: {"email", "password", "pin", "interval"}. Waarden: {"schakelaars": [...]}."""
     naam = "jablotron"
@@ -70,6 +74,8 @@ class Jablotron(Bron):
         if not self.cfg.get("email") or not self.cfg.get("password"):
             raise RuntimeError("vul het MyJABLOTRON-account in")
         self.sessie_id = None
+        # de gedeelde sessie bewaart het vorige PHPSESSID-cookie; gaat dat mee, dan geeft Jablotron geen nieuwe sessie
+        sessie.cookie_jar.clear_domain("jablonet.net")
         async with sessie.post(f"{API}/userAuthorize.json", headers=KOP, timeout=T,
                                json={"login": self.cfg["email"], "password": self.cfg["password"]}) as r:
             if r.status in (400, 401):
@@ -77,10 +83,10 @@ class Jablotron(Bron):
             if r.status == 429:
                 self._remmen(r)
             if r.status != 200:
-                raise RuntimeError(f"Jablotron gaf HTTP {r.status}")
+                raise InlogFout(f"inloggen bij Jablotron gaf HTTP {r.status}")
             c = r.cookies.get("PHPSESSID")
         if not c or not c.value:
-            raise RuntimeError("Jablotron gaf geen sessie terug")
+            raise InlogFout("Jablotron gaf geen sessie terug")
         self.sessie_id = c.value
         d = await self._post(sessie, "serviceListGet.json", {"list-type": "EXTENDED", "visibility": "DEFAULT"})
         self.diensten = [{"id": s["service-id"], "type": s.get("service-type") or "JA100", "naam": s.get("name") or ""}

@@ -312,22 +312,53 @@ $('#taal').onclick = e => {
 function prSoort() { const o = $('#pr-lev').selectedOptions[0], vast = o && o.dataset.soort === 'vast';
   document.querySelectorAll('.pr-dyn').forEach(r => r.style.display = vast ? 'none' : ''); document.querySelectorAll('.pr-vast').forEach(r => r.style.display = vast ? '' : 'none'); }
 $('#pr-lev').onchange = prSoort;
-const MKLEUR_STD = {net: '#bf5af2', terug: '#30d158', accu: '#0a84ff', zelf: '#30d158', gas: '#ff5eb8', water: '#64d2ff'};
-const METER_STD = {stijl: 'balk', max_w: 8000, net: true, accu: true, gas: true, water: true, zelf: false, zelf_periode: 'nu', kleuren: {}, gas_max: 5, water_max: 500};
+const MKLEUR_STD = {net: '#bf5af2', terug: '#30d158', accu: '#0a84ff', zelf: '#30d158', zon: '#ffcc00', gas: '#ff5eb8', water: '#64d2ff'};
+const METER_STD = {stijl: 'balk', max_w: 8000, net: true, accu: true, gas: true, water: true, zelf: false, zelf_periode: 'nu', kleuren: {}, gas_max: 5, water_max: 500, zon_max_w: 5000, zon_max: 20, huis_max: 30};
+// wat een cirkel kan tonen: [naam, kleuren en velden die erbij horen]
+const CIRKELS = {gas: ['Gas vandaag', 'gas'], water: ['Water vandaag', 'water'], zon_dag: ['Zon opbrengst vandaag', 'zon zon-dag'], zon: ['Zon opbrengst nu', 'zon zon-nu'],
+  huis_dag: ['Verbruik vandaag', 'net huis-dag'], huis: ['Verbruik nu', 'net max'], accu_w: ['Accu verbruik', 'accu'], accu_pct: ['Accu percentage', 'accu'],
+  zelf: ['Zelfvoorzienend', 'zelf'], net: ['Van of naar het net nu', 'net terug max']};
+const cirkelsNu = m => { if (Array.isArray(m.cirkels) && m.cirkels.length) return m.cirkels;       // nog niet gekozen: wat er nu staat, aangevuld tot 3
+  const l = [m.net && 'net', m.accu && 'accu_pct', m.zelf && 'zelf', m.gas && 'gas', m.water && 'water'].filter(Boolean);
+  for (const k of Object.keys(CIRKELS)) if (l.length < 3 && !l.includes(k)) l.push(k);
+  return l; };
+function cirkelsTekenen(m) {
+  const l = cirkelsNu(m), per = {nu: 'nu', dag: 'vandaag', week: 'deze week', maand: 'deze maand', jaar: 'dit jaar'}[m.zelf_periode] || 'nu', t = x => I18N.t ? I18N.t(x) : x;
+  $('#cirkel-aantal').querySelectorAll('button').forEach(b => b.classList.toggle('actief', +b.dataset.v === l.length));
+  $('#cirkel-lijst').innerHTML = l.map((id, i) => `<div class="rij"><span>${t('Cirkel')} ${i + 1}</span><select data-cirkel="${i}" aria-label="${t('Cirkel')} ${i + 1}">${
+    Object.entries(CIRKELS).map(([k, [naam]]) => `<option value="${k}"${k === id ? ' selected' : ''}>${esc(t(k === 'zelf' ? naam + ' ' + per : naam))}</option>`).join('')}</select></div>`).join('');
+  // alleen de kleuren en maxima tonen van wat gekozen is
+  const nodig = new Set(l.flatMap(id => (CIRKELS[id] || ['', ''])[1].split(' ')));
+  document.querySelectorAll('[data-mc]').forEach(r => { if (m.stijl === 'cirkels') r.style.display = r.dataset.mc.split(' ').some(x => nodig.has(x)) ? '' : 'none'; });
+}
+const cirkelsZet = l => { cfg.uiterlijk.meter = {...meterKeuze(), cirkels: l}; meterInstTekenen(); };
+$('#cirkel-aantal').onclick = e => { const n = +e.target.dataset.v; if (!n) return;
+  const l = cirkelsNu(cfg.uiterlijk.meter).slice(0, n);
+  for (const k of ['net', 'accu_pct', 'zelf', 'gas', 'water', 'zon_dag', 'zon', 'huis', 'huis_dag', 'accu_w']) if (l.length < n && !l.includes(k)) l.push(k);
+  cirkelsZet(l); };
+// staat de keuze al in een andere cirkel, dan ruilen die twee van plek
+$('#cirkel-lijst').onchange = e => { const i = +e.target.dataset.cirkel, l = [...cirkelsNu(cfg.uiterlijk.meter)], j = l.indexOf(e.target.value);
+  if (j >= 0) l[j] = l[i]; l[i] = e.target.value; cirkelsZet(l); };
+$('#zelf-periode').onchange = () => { cfg.uiterlijk.meter = meterKeuze(); meterInstTekenen(); };
 function meterInstTekenen() {
   const m = {...METER_STD, ...(cfg.uiterlijk.meter || {})};
   cfg.uiterlijk.meter = m;
   $('#meterstijl').querySelectorAll('button').forEach(b => b.classList.toggle('actief', b.dataset.v === m.stijl));
   $('#meter-max').value = m.max_w; $('#meter-gas').value = m.gas_max; $('#meter-water').value = m.water_max;
+  $('#meter-zonw').value = m.zon_max_w; $('#meter-zon').value = m.zon_max; $('#meter-huis').value = m.huis_max;
   for (const k of ['net', 'accu', 'zelf', 'gas', 'water']) $('#mc-' + k).checked = !!m[k];
   $('#zelf-periode').value = m.zelf_periode || 'nu';
   document.querySelectorAll('.mkleur').forEach(i => { i.value = (m.kleuren || {})[i.dataset.mk] || MKLEUR_STD[i.dataset.mk]; });
   document.querySelectorAll('.rij.mc').forEach(r => r.style.display = m.stijl === 'uit' ? 'none' : '');
   $('#meter-max').closest('.rij').style.display = m.stijl === 'uit' ? 'none' : '';
+  document.querySelectorAll('.alleen-cirkels').forEach(r => r.style.display = m.stijl === 'cirkels' ? '' : 'none');
+  document.querySelectorAll('.rij.mc > .schakel').forEach(x => x.style.display = m.stijl === 'cirkels' ? 'none' : '');   // bij cirkels kies je per cirkel
+  cirkelsTekenen(m);
 }
 $('#meterstijl').onclick = e => { const v = e.target.dataset.v; if (v) { cfg.uiterlijk.meter = {...meterKeuze(), stijl: v}; meterInstTekenen(); } };
 const meterKeuze = () => ({...METER_STD, ...(cfg.uiterlijk.meter || {}), max_w: +$('#meter-max').value || 8000,
   gas_max: +$('#meter-gas').value || 5, water_max: +$('#meter-water').value || 500,
+  zon_max_w: +$('#meter-zonw').value || 5000, zon_max: +$('#meter-zon').value || 20, huis_max: +$('#meter-huis').value || 30,
   ...Object.fromEntries(['net', 'accu', 'zelf', 'gas', 'water'].map(k => [k, $('#mc-' + k).checked])),
   zelf_periode: $('#zelf-periode').value,
   // alleen afwijkende kleuren bewaren, zodat nieuwe standaardkleuren later gewoon doorkomen

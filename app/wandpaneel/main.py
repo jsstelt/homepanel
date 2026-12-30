@@ -22,7 +22,7 @@ from .historie import Historie, meten
 from .bronnen import Verzamelaar
 from .update import Updates, periodiek
 
-VERSIE = "2.37.0"
+VERSIE = "2.38.0"
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 STATIC = Path(__file__).parent / "static"
 
@@ -430,11 +430,14 @@ async def _picnic_meldingen():
                     log_ = _meldinglog()
                     nu = int(_t.time())
                     for soort, x in gebeurd:
-                        van = f" van {x['afzender']}" if x.get("afzender") else ""
-                        tekst = (f"DHL-pakket{van} is bij de bezorger" + (f" (verwacht {_t.strftime('%H:%M', _t.localtime(x['van']))}"
-                                 + (f"–{_t.strftime('%H:%M', _t.localtime(x['tot']))}" if x.get("tot") else "") + ")" if x.get("van") else "")
-                                 if soort == "onderweg" else f"DHL-pakket{van} is bezorgd" + (f" bij {x['afhaalpunt']}" if x.get("afhaalpunt") else ""))
-                        log_.append({"id": f"dhl:{soort}:{x['id']}:{nu}", "t": nu * 1000, "tekst": tekst[:120], "sub": "DHL", "ruw": "DHL",
+                        # korte titel; tijd, afzender en afhaalpunt op de tweede regel
+                        tekst = "DHL-pakket is onderweg" if soort == "onderweg" else "DHL-pakket is bezorgd"
+                        wanneer = ""
+                        if soort == "onderweg" and x.get("van"):
+                            wanneer = _t.strftime("%H:%M", _t.localtime(x["van"])) + (_t.strftime("–%H:%M", _t.localtime(x["tot"])) if x.get("tot") else "")
+                        rest = " · ".join(d for d in (wanneer and f"verwacht {wanneer}", x.get("afzender") or "",
+                                                      (x.get("afhaalpunt") or "") if soort != "onderweg" else "") if d) or "DHL"
+                        log_.append({"id": f"dhl:{soort}:{x['id']}:{nu}", "t": nu * 1000, "tekst": tekst, "sub": rest[:120], "ruw": rest[:120],
                                      "soort": "dhl", "ico": "pakket"})
                     MELDINGLOG.write_text(json.dumps([x for x in log_ if x["t"] > (_t.time() - 30 * 86400) * 1000][-300:]))
             b = verzamelaar.bronnen.get("picnic")
@@ -685,6 +688,18 @@ def historie_lezen(van: float | None = None, tot: float | None = None):
 @app.get("/api/historie/dagen")
 def historie_dagen(van: str = "", tot: str = ""):
     """Dagtotalen in kWh (net in/uit, zon, accu, huis, per meter) en m³ (gas, water) uit de dagstanden; van/tot als JJJJ-MM-DD."""
+    return {"dagen": historie.dagen(_standen_nu(), van or None, tot or None)}
+
+
+def _vandaag():
+    """Zonopbrengst en verbruik van het huis van vandaag (kWh), voor de cirkels op het dashboard."""
+    d = time.strftime("%Y-%m-%d")
+    r = next(iter(historie.dagen(_standen_nu(), d, d)), {})
+    return {"zon": r.get("zon"), "huis": r.get("huis")}
+
+
+def _standen_nu():
+    """De meterstanden van dit moment, in dezelfde vorm als een dagstand."""
     hw, se, an = (verzamelaar.bronnen.get(x) for x in ("homewizard", "solaredge", "anker"))
     p1 = (hw.waarden.get("p1") or {}) if hw and hw.ok else {}
     nu = {"imp": p1.get("total_power_import_kwh"), "exp": p1.get("total_power_export_kwh"),
@@ -699,7 +714,7 @@ def historie_dagen(van: str = "", tot: str = ""):
     se_kwh = [x[3] for x in historie.reeks.get("se", []) if x[3] is not None]
     if se_kwh:
         nu["zon"] = max([se_kwh[-1], *([nu["zon"]] if nu["zon"] is not None else [])])
-    return {"dagen": historie.dagen(nu, van or None, tot or None)}
+    return nu
 
 
 def _auto_met_afstand(lat, lon):
@@ -878,6 +893,7 @@ def state():
         "waarden": (w := verzamelaar.waarden(cfg)),
         "zelf": historie.zelfvoorzienend(w.get("import_kwh"), w.get("export_kwh"), w.get("zon_kwh"),
                                          cfg["uiterlijk"].get("jaarstart", 1), cfg["uiterlijk"].get("startdag", 1)),
+        "vandaag": _vandaag(),
         "meters": _meters_met_periodes(),
         "weer": _bronwaarden("weer"),
         "plaats": cfg["locatie"].get("plaats", ""),
