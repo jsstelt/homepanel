@@ -22,7 +22,7 @@ from .historie import Historie, meten
 from .bronnen import Verzamelaar
 from .update import Updates, periodiek
 
-VERSIE = "2.38.0"
+VERSIE = "2.39.0"
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 STATIC = Path(__file__).parent / "static"
 
@@ -1639,7 +1639,9 @@ def _meldinglog():
 def _dubbel_venster(mid):
     """Zo lang (ms) telt dezelfde tekst als dezelfde melding: schermen zien hetzelfde programma niet op de seconde gelijk klaar.
     Gelijk houden met dubbelVenster in app.js."""
-    return {"was": 45, "droog": 45, "vaat": 45, "rr": 45, "dier": 10, "bel": 2}.get(mid.split(":")[0], 720) * 60000
+    if re.match(r"am\d", mid):                 # eigen melding uit Automatisering: elke keer een eigen id
+        return 2 * 60000
+    return {"was": 45, "droog": 45, "vaat": 45, "rr": 45, "dier": 10, "bel": 2, "bambu": 2}.get(mid.split(":")[0], 720) * 60000
 
 
 @app.post("/api/meldingen")

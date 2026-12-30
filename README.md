@@ -52,11 +52,11 @@ Liever een kant-en-klare SD-kaart? Zie [docs/pi.md](docs/pi.md).
 > standaard geen wachtwoord; dat zet je aan op de beheerpagina. Wachtwoorden en sleutels blijven op je eigen server.
 
 ## Nieuw
+- v2.39.0: een tweede print op dezelfde dag geeft weer een melding, net als een eigen melding uit Automatisering met dezelfde tekst.
 - v2.38.0: zelf kiezen hoeveel cirkels er staan (3, 4 of 5) en wat elke cirkel toont; lange meldingen verschuiven het scherm niet meer; Jablotron logt weer goed opnieuw in.
 - v2.37.0: nieuw adres op GitHub (jsstelt/homepanel) in de installatie en de updater.
 - v2.36.0: de app heet nu HomePanel (browsertabblad, instellingen en de brug in Apple Woning).
 - v2.35.0: een tweede was op dezelfde dag geeft weer een melding (ook bij droger, vaatwasser, stofzuigers, aanbellen en de kat).
-- v2.34.0: pagina Overig niet meer leeg als de Apple TV aan staat.
 
 Ouder: zie [CHANGELOG.md](CHANGELOG.md).
 

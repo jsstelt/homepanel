@@ -2487,7 +2487,7 @@ const MELDING_BEWAAR = JSON.parse(localStorage.getItem('meldingBewaar') || '{}')
 const meldingSoort = id => { const p = String(id).split(':')[0];
   return {rrfout: 'roborock_fout', rr: 'roborock', dier: 'kat', gezicht: 'gezicht', bel: 'deurbel', lijn: 'lijn', nas: 'nas'}[p] || (['was', 'droog', 'vaat', 'auto', 'bambu', 'picnic', 'dhl'].includes(p) ? p : 'automatisering'); };
 // zo lang (ms) telt dezelfde tekst als dezelfde melding (elk scherm ziet een programma net op een ander moment klaar); gelijk houden met _dubbel_venster in main.py
-const dubbelVenster = id => ({was: 45, droog: 45, vaat: 45, rr: 45, dier: 10, bel: 2}[String(id).split(':')[0]] || 720) * 60000;
+const dubbelVenster = id => (/^am\d/.test(id) ? 2 : {was: 45, droog: 45, vaat: 45, rr: 45, dier: 10, bel: 2, bambu: 2}[String(id).split(':')[0]] || 720) * 60000;
 const BAMBU_KLAAR = JSON.parse(localStorage.getItem('bambuKlaar') || '{}');
 const AUTO_VOL = {}, AUTO_LAADDE = {}, RR_BEZIG = {}, RR_KLAAR = JSON.parse(localStorage.getItem('rrKlaar') || '{}');
 let MELDINGEN = [], MELDING_STAND = false, MELDING_TIMER = null, MELDING_NAAR_LOG = [], MELDING_LOG_START = false;
