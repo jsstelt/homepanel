@@ -4,7 +4,7 @@ De nieuwste versies staan in de [README](README.md#nieuw). Hier staat het belang
 [commits](https://github.com/jsstelt/homepanel/commits/main).
 
 ## 2.x
-- **2.24 – 2.35:** Hue-schakelaars met uitleg per knop, vanzelf terug naar het dashboard, scènes met lampgroepjes en kleuren, agenda en meldingen als eigen onderdelen.
+- **2.24 – 2.36:** Hue-schakelaars met uitleg per knop, vanzelf terug naar het dashboard, scènes met lampgroepjes en kleuren, agenda en meldingen als eigen onderdelen.
 - **2.12 – 2.23:** plugins NU.nl, Apple TV en TP-Link Deco, accuplanning bij de energieprijzen, meldingen met foto, pagina's verversen zonder knipperen.
 - **2.00 – 2.11:** dag-, week-, maand- en jaaroverzicht voor alle meters, instelbaar laadvermogen van de accu, betere weergave op de iPad.
 

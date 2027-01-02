@@ -6,7 +6,7 @@ const AU_ACTIES = [['hue', 'Hue-lamp'], ['stekker', 'Stekker (HomeWizard)'], ['j
 const AU_TRIGGERS = [['tijd', 'Op een tijdstip'], ['zon_onder', 'Zonsondergang'], ['zon_op', 'Zonsopkomst'], ['auto_thuis', 'Auto komt thuis'],
   ['auto_weg', 'Auto gaat weg'], ['auto_vol', 'Auto is opgeladen'], ['kat_binnen', 'Kat komt binnen'], ['kat_buiten', 'Kat gaat naar buiten'],
   ['deurbel', 'Er wordt aangebeld'], ['apparaat_klaar', 'Apparaat klaar (wasmachine, droger…)'], ['stofzuiger_klaar', 'Stofzuiger klaar'],
-  ['teruglevering', 'Teruglevering boven'], ['verbruik', 'Verbruik van het net boven'], ['prijs_onder', 'Stroomprijs onder'], ['schakelaar', 'Hue-schakelaar ingedrukt'], ['camera_lijn', 'Camera: iemand over de lijn'], ['gezicht', 'Persoon herkend bij de voordeur'], ['picnic_bijna', 'Picnic-bezorger is er bijna'], ['picnic_bezorgd', 'Picnic heeft bezorgd'], ['dhl_onderweg', 'DHL-pakket is bij de bezorger'], ['dhl_bezorgd', 'DHL-pakket is bezorgd'], ['zeromouse', 'ZeroMOUSE ziet een kat']];
+  ['teruglevering', 'Teruglevering boven'], ['verbruik', 'Verbruik van het net boven'], ['prijs_onder', 'Stroomprijs onder'], ['muziek_aan', 'Sonos gaat aan (muziek speelt)'], ['muziek_uit', 'Sonos gaat uit (muziek stopt)'], ['schakelaar', 'Hue-schakelaar ingedrukt'], ['camera_lijn', 'Camera: iemand over de lijn'], ['gezicht', 'Persoon herkend bij de voordeur'], ['picnic_bijna', 'Picnic-bezorger is er bijna'], ['picnic_bezorgd', 'Picnic heeft bezorgd'], ['dhl_onderweg', 'DHL-pakket is bij de bezorger'], ['dhl_bezorgd', 'DHL-pakket is bezorgd'], ['zeromouse', 'ZeroMOUSE ziet een kat']];
 const AU_ICO = [['lamp', 'Lamp'], ['huis', 'Huis'], ['maan', 'Nacht'], ['zon', 'Ochtend'], ['noot', 'Muziek'], ['film', 'Film'], ['weg', 'Weg'], ['thermo', 'Warmte'], ['poort', 'Poort'], ['stekker', 'Stekker']];
 const DAGNAAM = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
 
@@ -28,7 +28,7 @@ const auLijst = soort => ((AU.opties || {})[soort] || []).map(x => [x.id, x.naam
 const auGetal = (pad, waarde, attr = '') => `<input type="number" data-au="${pad}" value="${waarde ?? ''}" ${attr}>`;
 
 // accessoire = soort + apparaat in één keuzelijst, per groep
-const AU_GROEPEN = [['scene', 'Scènes van het paneel'], ['hue_scene', 'Hue-scènes'], ['hue', 'Lampen (Hue)'], ['stekker', 'Stekkers'], ['jablotron', 'Jablotron'], ['muziek', 'Muziek'], ['tv', 'Tv'],
+const AU_GROEPEN = [['scene', 'Scènes van het paneel'], ['hue_scene', 'Hue-scènes'], ['hue', 'Lampen (Hue)'], ['stekker', 'Stekkers'], ['jablotron', 'Jablotron'], ['muziek', 'Sonos en muziek'], ['tv', 'Tv'],
   ['tado', 'tado°'], ['adax', 'Adax'], ['stofzuiger', 'Stofzuiger']];
 const AU_OVERIG = [['melding', 'Melding op het dashboard'], ['wacht', 'Even wachten']];
 function auAccLijst(s) { return s === 'scene' ? AU.scenes.filter(x => x.id).map(x => [x.id, x.naam]) : auLijst(s); }
@@ -89,7 +89,7 @@ function auActieHtml(a, pad, i) {
       ? auKeuze(p + '.kleur', a.kleur || '', [['', 'eigen kleur'], ['rood', 'rood'], ['oranje', 'oranje'], ['geel', 'geel'], ['groen', 'groen'], ['blauw', 'blauw'], ['paars', 'paars'], ['roze', 'roze'], ['wit', 'wit']]) : '')
     + (a.aan && !a.knipper ? `<label class="klein">${auGetal(p + '.bri', a.bri != null ? Math.round(a.bri / 2.54) : '', 'min="1" max="100" placeholder="–" data-procent="1"')} %</label>` : '');
   else if (s === 'stekker' || s === 'jablotron') velden = aanUit();
-  else if (s === 'muziek') velden = auKeuze(p + '.actie', a.actie, [['play', 'afspelen'], ['pause', 'pauze'], ['next', 'volgende']])
+  else if (s === 'muziek') velden = auKeuze(p + '.actie', a.actie, [['play', 'aan (afspelen)'], ['pause', 'uit (pauze)'], ['next', 'volgende nummer']])
     + `<label class="klein">volume ${auGetal(p + '.volume', a.volume, 'min="0" max="100" placeholder="–"')}</label>`;
   else if (s === 'tado' || s === 'adax') velden = auKeuze(p + '.stand', a.stand, s === 'tado' ? [['temp', 'temperatuur'], ['uit', 'uit'], ['schema', 'terug naar schema']] : [['temp', 'temperatuur'], ['aan', 'aan'], ['uit', 'uit']])
     + ((a.stand || 'temp') === 'temp' ? `<label class="klein">${auGetal(p + '.temp', a.temp ?? 20, 'min="5" max="30" step="0.5"')} °C</label>` : '');
@@ -118,7 +118,7 @@ function auActieTekst(a) {
   if (!n) return '';
   if (a.soort === 'hue' && a.knipper) return `knipper ${n}${a.kleur ? ' ' + a.kleur : ''}` + (a.knipper === 'lang' ? ' (15 s)' : '');
   if (['hue', 'stekker', 'jablotron'].includes(a.soort)) return `${n} ${a.aan ? 'aan' + (a.soort === 'hue' && a.bri ? ' ' + Math.round(a.bri / 2.54) + '%' : '') + (a.soort === 'hue' && auKleurNaam(a) ? ' ' + auKleurNaam(a) : '') : 'uit'}`;
-  if (a.soort === 'muziek') return `${n} ${({play: 'afspelen', pause: 'pauze', next: 'volgende'})[a.actie || 'play']}`;
+  if (a.soort === 'muziek') return `${n} ${({play: 'aan', pause: 'uit', next: 'volgende nummer'})[a.actie || 'play']}`;
   if (a.soort === 'tado' || a.soort === 'adax') return `${n} ${(a.stand || 'temp') === 'temp' ? (a.temp ?? 20) + ' °C' : a.stand}`;
   if (a.soort === 'tv') return `tv ${a.actie === 'app' ? (auNaamVan('tv_apps', a.app) || 'app') : ({aan: 'aan', uit: 'uit', dempen: 'geluid uit/aan', pauze: 'pauze', harder: 'harder', zachter: 'zachter'})[a.actie || 'aan']}`;
   if (a.soort === 'stofzuiger') return `${n} ${a.actie || 'start'}`;
@@ -127,7 +127,7 @@ function auActieTekst(a) {
 function auAlsTekst(a) {
   let t = (AU_TRIGGERS.find(([k]) => k === a.soort) || [, ''])[1];
   if (a.soort === 'tijd') t = 'Om ' + (a.tijd || '07:00') + ((a.dagen && a.dagen.length < 7) ? ' (' + a.dagen.map(n => DAGNAAM[n]).join(' ') + ')' : '');
-  const lijst = {kat_binnen: 'dieren', kat_buiten: 'dieren', apparaat_klaar: 'meters', stofzuiger_klaar: 'stofzuiger', camera_lijn: 'cameras', gezicht: 'personen', schakelaar: 'schakelaars'}[a.soort];
+  const lijst = {muziek_aan: 'muziek', muziek_uit: 'muziek', kat_binnen: 'dieren', kat_buiten: 'dieren', apparaat_klaar: 'meters', stofzuiger_klaar: 'stofzuiger', camera_lijn: 'cameras', gezicht: 'personen', schakelaar: 'schakelaars'}[a.soort];
   const d = lijst && a.doel ? (auLijst(lijst).find(([v]) => String(v) === String(a.doel)) || [, ''])[1] : '';
   if (d) t += ': ' + d;
   if (a.soort === 'teruglevering' || a.soort === 'verbruik') t += ` ${a.w ?? 1000} W`;
@@ -145,6 +145,7 @@ function auTriggerHtml(r, i) {
   if (a.soort === 'tijd') extra = `<input type="time" data-au="${p}.tijd" value="${esc(a.tijd || '07:00')}">
     <span class="au-dagen">${DAGNAAM.map((d, n) => `<label><input type="checkbox" data-au-dag="${i}" value="${n}" ${(a.dagen || [0, 1, 2, 3, 4, 5, 6]).includes(n) ? 'checked' : ''}><span>${d}</span></label>`).join('')}</span>`;
   else if (a.soort === 'kat_binnen' || a.soort === 'kat_buiten') extra = auKeuze(p + '.doel', a.doel, auLijst('dieren'), 'Elk huisdier');
+  else if (a.soort === 'muziek_aan' || a.soort === 'muziek_uit') extra = auKeuze(p + '.doel', a.doel, auLijst('muziek'), a.soort === 'muziek_aan' ? 'Een van de speakers' : 'Alle speakers zijn uit');
   else if (a.soort === 'zeromouse') extra = auKeuze(p + '.doel', a.doel || '', [['', 'elke kat'], ['schoon', 'schoon (zonder prooi)'], ['prooi', 'met prooi']]);
   else if (a.soort === 'apparaat_klaar') extra = auKeuze(p + '.doel', a.doel, auLijst('meters'), 'Kies een meter');
   else if (a.soort === 'stofzuiger_klaar') extra = auKeuze(p + '.doel', a.doel, auLijst('stofzuiger'), 'Elke stofzuiger');

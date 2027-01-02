@@ -6,7 +6,7 @@ Config (cfg["automatisering"]):
             "acties": [actie, ...]}]
 Actie: {"soort": "hue"|"stekker"|"jablotron"|"muziek"|"tado"|"adax"|"stofzuiger"|"scene"|"melding"|"wacht", ...}
 Trigger: {"soort": "tijd"|"zon_op"|"zon_onder"|"auto_thuis"|"auto_weg"|"auto_vol"|"kat_binnen"|"kat_buiten"|
-          "deurbel"|"apparaat_klaar"|"stofzuiger_klaar"|"teruglevering"|"verbruik"|"prijs_onder"|"schakelaar", ...}
+          "deurbel"|"apparaat_klaar"|"stofzuiger_klaar"|"teruglevering"|"verbruik"|"prijs_onder"|"schakelaar"|"muziek_aan"|"muziek_uit", ...}
 De motor kijkt elke 5 seconden naar de stand van het huis (dezelfde gegevens als het dashboard) en voert een regel
 uit op het moment dat de trigger waar wordt (niet zolang hij waar blijft).
 """
@@ -18,6 +18,7 @@ from datetime import datetime
 
 log = logging.getLogger("wandpaneel.automatisering")
 PAUZE = 5 * 60                       # apparaat klaar: zo lang onder de drempel na een programma
+MUZIEK_STIL = 30                     # muziek telt pas als uit na zoveel seconden stilte (niet tussen twee nummers)
 NAWERK_W, NAWERK_MAX = 1.0, 90 * 60  # vaatwasser: droogt nog op een paar watt; klaar onder 1 W (of na 90 min)
 
 
@@ -137,7 +138,7 @@ def stand(sw, s, leden=None):
 
 TRIGGERS = ("tijd", "zon_op", "zon_onder", "auto_thuis", "auto_weg", "auto_vol", "kat_binnen", "kat_buiten", "deurbel",
             "apparaat_klaar", "stofzuiger_klaar", "teruglevering", "verbruik", "prijs_onder", "schakelaar", "camera_lijn", "gezicht",
-            "picnic_bijna", "picnic_bezorgd", "dhl_onderweg", "dhl_bezorgd", "zeromouse")
+            "picnic_bijna", "picnic_bezorgd", "dhl_onderweg", "dhl_bezorgd", "zeromouse", "muziek_aan", "muziek_uit")
 
 
 def schoon(d):
@@ -168,7 +169,7 @@ def schoon(d):
             als["dagen"] = sorted({int(x) for x in (a.get("dagen") or range(7)) if str(x).isdigit() and 0 <= int(x) <= 6})
         if als["soort"] == "zeromouse":                   # "" = elke kat die binnenkomt, "schoon" of "prooi"
             als["doel"] = a.get("doel") if a.get("doel") in ("schoon", "prooi") else ""
-        if als["soort"] in ("kat_binnen", "kat_buiten", "apparaat_klaar", "stofzuiger_klaar"):
+        if als["soort"] in ("kat_binnen", "kat_buiten", "apparaat_klaar", "stofzuiger_klaar", "muziek_aan", "muziek_uit"):
             als["doel"] = _tekst(a.get("doel"), 80)
         if als["soort"] in ("teruglevering", "verbruik"):
             als["w"] = int(_getal(a.get("w"), 1000, 0, 50000))
@@ -201,6 +202,7 @@ class Motor:
         self.klaar_teller = {}            # meter-id → teller die ophoogt als een programma klaar is
         self.rr_teller = {}               # stofzuiger-id → teller (klaar met zuigen)
         self.rr_actief = {}
+        self.muziek = {}                  # speler-id → {"aan": bool, "laatst": tijd waarop hij voor het laatst speelde}
         self.meldingen = []               # [{"id", "tekst", "tijd"}] voor het dashboard
         self.logboek = []                 # laatste uitvoeringen voor de instellingen
         self.taak = None
@@ -355,6 +357,18 @@ class Motor:
             elif self.rr_actief.pop(r["id"], False) and not r.get("fout"):
                 self.rr_teller[r["id"]] = self.rr_teller.get(r["id"], 0) + 1
 
+    def _muziek_volgen(self, spelers):
+        """Speelt een speler? Uit pas na MUZIEK_STIL seconden stilte; een speler die niet antwoordt houdt zijn stand."""
+        nu = time.time()
+        for x in spelers or []:
+            if not x.get("ok"):
+                continue
+            p = self.muziek.setdefault(x["id"], {"aan": bool(x.get("speelt")), "laatst": nu})
+            if x.get("speelt"):
+                p.update(aan=True, laatst=nu)
+            elif nu - p["laatst"] >= MUZIEK_STIL:
+                p["aan"] = False
+
     def _waarde(self, als, s):
         """Huidige waarde van een trigger: een boolean, of een teller die ophoogt bij elke gebeurtenis."""
         k = als.get("soort")
@@ -397,6 +411,9 @@ class Motor:
                 return None
             soorten = (als["doel"],) if als.get("doel") else ("schoon", "prooi", "onduidelijk")
             return next((p["id"] for p in z["passages"] if p.get("soort") in soorten), "")
+        if k in ("muziek_aan", "muziek_uit"):             # zonder keuze: er speelt ergens iets / nergens meer iets
+            st = [p["aan"] for i, p in self.muziek.items() if not als.get("doel") or i == als["doel"]]
+            return None if not st else any(st) == (k == "muziek_aan")
         if k == "deurbel":
             return ((s.get("ezviz") or {}).get("bel") or {}).get("id")
         if k == "apparaat_klaar":
@@ -428,6 +445,7 @@ class Motor:
         s = self.ctx["staat"]()
         self._apparaten_volgen(s.get("meters"))
         self._stofzuigers_volgen((s.get("roborock") or {}).get("stofzuigers"))
+        self._muziek_volgen(s.get("sonos"))
         nu = datetime.now()
         for r in self.cfg.get("regels", []):
             als = r.get("als") or {}
